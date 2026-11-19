@@ -1,0 +1,282 @@
+{
+  "network_name": "C7-32",
+  "study_name": "C7-32_VE2802",
+  "design_directory": "ve2802",
+  "framework": {
+    "data_ctype": "int16_t",
+    "plio_width": "plio_64_bits",
+    "make_subdir": "radioml_top",
+    "stream_fanout_kinds": ["conv1d"],
+    "concat_data_ctype": "int16"
+  },
+  "global_includes": ["act_shifts_top.h"],
+  "app_filename": "radioml_top_app.cpp",
+  "rtp_mode": "zeros",
+  "sim_iterations": 4,
+  "global_constraints": {"max_tiles": 304},
+  "warm_start_trials": [
+    {"w1_instances": 4, "w3_instances": 8, "w5_instances": 16, "w7_instances": 8, "w9_instances": 16, "w11_instances": 8, "w13_instances": 1, "fifo_w1_w2": 128, "fifo_w3_w4": 512, "fifo_w5_w6": 256, "fifo_w7_w8": 256, "fifo_w9_w10": 512, "fifo_w11_w12": 512},
+    {"w1_instances": 4, "w3_instances": 8, "w5_instances": 4, "w7_instances": 8, "w9_instances": 16, "w11_instances": 2, "w13_instances": 1, "fifo_w1_w2": 512, "fifo_w3_w4": 512, "fifo_w5_w6": 256, "fifo_w7_w8": 256, "fifo_w9_w10": 512, "fifo_w11_w12": 512},
+    {"w1_instances": 2, "w3_instances": 8, "w5_instances": 2, "w7_instances": 2, "w9_instances": 4, "w11_instances": 1, "w13_instances": 1, "fifo_w1_w2": 1024, "fifo_w3_w4": 1024, "fifo_w5_w6": 512, "fifo_w7_w8": 256, "fifo_w9_w10": 256},
+    {"w1_instances": 2, "w3_instances": 8, "w5_instances": 4, "w7_instances": 1, "w9_instances": 1, "w11_instances": 1, "w13_instances": 1, "fifo_w1_w2": 1024, "fifo_w3_w4": 1024, "fifo_w5_w6": 1024}
+  ],
+  "layers": [
+    {
+      "name": "w1",
+      "class_name": "conv1d_w1_graph",
+      "header_file": "conv1d_w1_graph.h",
+      "kind": "conv1d_w1",
+      "ports": {
+        "inputs": ["data_iq"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NUM_WEIGHTS"},
+          {"name": "biases", "size_param": "NUM_BIASES"}
+        ]
+      },
+      "search_space": {"instances": [1, 2, 4, 8, 16]},
+      "template_args": ["2048", "32", "7", "448", "8", "17", "0"],
+      "channel_split": {
+        "total": 32,
+        "out_arg_index": 1,
+        "nsamp_arg_index": 0,
+        "nsplit_arg_index": 4,
+        "iq_halve": true,
+        "nweights_arg_index": 3,
+        "nweights_per_channel": 14
+      }
+    },
+    {
+      "name": "w2",
+      "class_name": "max_pool1d_w2_graph",
+      "header_file": "max_pool1d_w2_graph.h",
+      "kind": "max_pool1d",
+      "ports": {"inputs": ["data_i"], "outputs": ["data_o"], "rtps": []},
+      "search_space": {"instances": [1]},
+      "template_args": []
+    },
+    {
+      "name": "w3",
+      "class_name": "conv1d_graph_template",
+      "header_file": "conv1d_graph_template.h",
+      "kind": "conv1d",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1, 2, 4, 8, 16]},
+      "template_args": ["512", "32", "32", "7", "4", "ACT_SHIFT_W3"],
+      "channel_split": {"total": 32, "out_arg_index": 2, "nsamp_arg_index": 0, "nsplit_arg_index": 4}
+    },
+    {
+      "name": "w4",
+      "class_name": "max_pool1d_graph_template",
+      "header_file": "max_pool1d_graph_template.h",
+      "kind": "max_pool1d",
+      "ports": {"inputs": ["data_i"], "outputs": ["data_o"], "rtps": []},
+      "search_space": {"instances": [1]},
+      "template_args": ["512", "32"]
+    },
+    {
+      "name": "w5",
+      "class_name": "conv1d_graph_template",
+      "header_file": "conv1d_graph_template.h",
+      "kind": "conv1d",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1, 2, 4, 8, 16]},
+      "template_args": ["256", "32", "32", "7", "2", "ACT_SHIFT_W5"],
+      "channel_split": {"total": 32, "out_arg_index": 2, "nsamp_arg_index": 0, "nsplit_arg_index": 4}
+    },
+    {
+      "name": "w6",
+      "class_name": "max_pool1d_graph_template",
+      "header_file": "max_pool1d_graph_template.h",
+      "kind": "max_pool1d",
+      "ports": {"inputs": ["data_i"], "outputs": ["data_o"], "rtps": []},
+      "search_space": {"instances": [1]},
+      "template_args": ["256", "32"]
+    },
+    {
+      "name": "w7",
+      "class_name": "conv1d_graph_template",
+      "header_file": "conv1d_graph_template.h",
+      "kind": "conv1d",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1, 2, 4, 8, 16]},
+      "template_args": ["128", "32", "32", "7", "1", "ACT_SHIFT_W7"],
+      "channel_split": {"total": 32, "out_arg_index": 2, "nsamp_arg_index": 0, "nsplit_arg_index": 4}
+    },
+    {
+      "name": "w8",
+      "class_name": "max_pool1d_graph_template",
+      "header_file": "max_pool1d_graph_template.h",
+      "kind": "max_pool1d",
+      "ports": {"inputs": ["data_i"], "outputs": ["data_o"], "rtps": []},
+      "search_space": {"instances": [1]},
+      "template_args": ["128", "32"]
+    },
+    {
+      "name": "w9",
+      "class_name": "conv1d_graph_template",
+      "header_file": "conv1d_graph_template.h",
+      "kind": "conv1d",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1, 2, 4, 8, 16]},
+      "template_args": ["64", "32", "32", "7", "1", "ACT_SHIFT_W9"],
+      "channel_split": {"total": 32, "out_arg_index": 2, "nsamp_arg_index": 0, "nsplit_arg_index": 4}
+    },
+    {
+      "name": "w10",
+      "class_name": "max_pool1d_graph_template",
+      "header_file": "max_pool1d_graph_template.h",
+      "kind": "max_pool1d",
+      "ports": {"inputs": ["data_i"], "outputs": ["data_o"], "rtps": []},
+      "search_space": {"instances": [1]},
+      "template_args": ["64", "32"]
+    },
+    {
+      "name": "w11",
+      "class_name": "conv1d_graph_template",
+      "header_file": "conv1d_graph_template.h",
+      "kind": "conv1d",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1, 2, 4, 8, 16]},
+      "template_args": ["32", "32", "32", "7", "1", "ACT_SHIFT_W11"],
+      "channel_split": {"total": 32, "out_arg_index": 2, "nsamp_arg_index": 0, "nsplit_arg_index": 4}
+    },
+    {
+      "name": "w12",
+      "class_name": "max_pool1d_graph_template",
+      "header_file": "max_pool1d_graph_template.h",
+      "kind": "max_pool1d",
+      "ports": {"inputs": ["data_i"], "outputs": ["data_o"], "rtps": []},
+      "search_space": {"instances": [1]},
+      "template_args": ["32", "32"]
+    },
+    {
+      "name": "w13",
+      "class_name": "conv1d_graph_template",
+      "header_file": "conv1d_graph_template.h",
+      "kind": "conv1d",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1, 2, 4, 8, 16]},
+      "template_args": ["16", "32", "32", "7", "1", "ACT_SHIFT_W13"],
+      "channel_split": {"total": 32, "out_arg_index": 2, "nsamp_arg_index": 0, "nsplit_arg_index": 4}
+    },
+    {
+      "name": "w14",
+      "class_name": "max_pool1d_graph_template",
+      "header_file": "max_pool1d_graph_template.h",
+      "kind": "max_pool1d",
+      "ports": {"inputs": ["data_i"], "outputs": ["data_o"], "rtps": []},
+      "search_space": {"instances": [1]},
+      "template_args": ["16", "32"]
+    },
+    {
+      "name": "w16",
+      "class_name": "dense_w16_graph",
+      "header_file": "dense_w16_graph.h",
+      "kind": "dense",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights_0", "size_param": "NWEIGHTS / 2"},
+          {"name": "weights_1", "size_param": "NWEIGHTS / 2"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1]},
+      "template_args": []
+    },
+    {
+      "name": "w17",
+      "class_name": "dense_w17_graph",
+      "header_file": "dense_w17_graph.h",
+      "kind": "dense",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1]},
+      "template_args": []
+    },
+    {
+      "name": "w18",
+      "class_name": "dense_w18_graph",
+      "header_file": "dense_w18_graph.h",
+      "kind": "dense",
+      "ports": {
+        "inputs": ["data_i"],
+        "outputs": ["data_o"],
+        "rtps": [
+          {"name": "weights", "size_param": "NWEIGHTS"},
+          {"name": "biases", "size_param": "NBIASES"}
+        ]
+      },
+      "search_space": {"instances": [1]},
+      "template_args": []
+    }
+  ],
+  "edges": [
+    {"src": "w1", "dst": "w2", "search_fifo": true},
+    {"src": "w2", "dst": "w3", "search_fifo": true},
+    {"src": "w3", "dst": "w4", "search_fifo": true},
+    {"src": "w4", "dst": "w5", "search_fifo": true},
+    {"src": "w5", "dst": "w6", "search_fifo": true},
+    {"src": "w6", "dst": "w7", "search_fifo": true},
+    {"src": "w7", "dst": "w8", "search_fifo": true},
+    {"src": "w8", "dst": "w9", "search_fifo": true},
+    {"src": "w9", "dst": "w10", "search_fifo": true},
+    {"src": "w10", "dst": "w11", "search_fifo": true},
+    {"src": "w11", "dst": "w12", "search_fifo": true},
+    {"src": "w12", "dst": "w13", "search_fifo": true},
+    {"src": "w13", "dst": "w14", "search_fifo": true},
+    {"src": "w14", "dst": "w16", "search_fifo": true},
+    {"src": "w16", "dst": "w17", "search_fifo": true},
+    {"src": "w17", "dst": "w18", "search_fifo": true}
+  ]
+}

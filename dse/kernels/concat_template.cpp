@@ -1,0 +1,15 @@
+// concat_template.cpp -- concatenation kernel of the DSE framework.
+#include "concat_template.h"
+#include <aie_api/aie.hpp>
+
+// Scalar copy through raw pointers, so it is exact for any size and any element type.
+template <unsigned ELEMENTS_PER_TILE, typename TT_DATA>
+void concat_template<ELEMENTS_PER_TILE, TT_DATA>::run(
+    input_buffer<TT_DATA>& in_A, input_buffer<TT_DATA>& in_B, output_buffer<TT_DATA>& out)
+{
+    const TT_DATA* __restrict pA = in_A.data();
+    const TT_DATA* __restrict pB = in_B.data();
+    TT_DATA*       __restrict pO = out.data();
+    for (unsigned i = 0; i < ELEMENTS_PER_TILE; i++) pO[i] = pA[i];
+    for (unsigned i = 0; i < ELEMENTS_PER_TILE; i++) pO[ELEMENTS_PER_TILE + i] = pB[i];
+}

@@ -1,0 +1,17 @@
+__pycache__/
+dse_work/
+*.journal.log
+.venv/
+# outputs of exported designs and simulations
+Work/
+.Xil/
+libadf.a
+x86simulator_output*/
+aiesimulator_output*/
+log
+*.log
+!results/*.log
+*.db
+*.xpe
+*.out
+temp/
