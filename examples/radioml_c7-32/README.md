@@ -10,6 +10,7 @@ layers keep one.
 | --- | --- |
 | `topology_vc1902.json` | Topology for the VC1902 (VCK190), tile budget 400 |
 | `topology_ve2802.json` | Topology for the VE2802 (VEK280), tile budget 304 |
+| `topology_vc1902_rerun.json` | The VC1902 search again, with the real weights, the first frame of `data_iq.txt` repeated four times (`data_iq_frame0.txt`) and the four divisions measured on the board as seeds |
 | `vc1902/` | Kernels, graph classes, Makefile and data for the AIE of the VC1902 |
 | `ve2802/` | The same for the AIE-ML of the VE2802 |
 
